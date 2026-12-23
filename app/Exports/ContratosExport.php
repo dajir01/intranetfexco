@@ -118,6 +118,9 @@ class ContratosExport implements FromCollection, WithHeadings, WithMapping, With
             'Observaciones',
             'Usuario Reserva',
             'Usuario Contrato',
+            'Fecha de Reserva',
+            'Fecha de Generación',
+            'Estado',
         ];
     }
 
@@ -208,7 +211,32 @@ class ContratosExport implements FromCollection, WithHeadings, WithMapping, With
             $contrato->observaciones ?? '',
             $usuarioReserva,
             $usuarioContrato,
+            $this->formatearFecha($contrato->fecha_creacion_reserva ?? null),
+            $this->formatearFecha($contrato->fecha_realizacion ?? null),
+            $this->obtenerEstadoContrato($contrato),
         ];
+    }
+
+    protected function formatearFecha($fecha): string
+    {
+        if (! $fecha || $fecha === '1900-01-01') {
+            return '';
+        }
+
+        return (string) $fecha;
+    }
+
+    protected function obtenerEstadoContrato($contrato): string
+    {
+        if ((int) $contrato->total_stands === 0) {
+            return 'ANULADO';
+        }
+
+        if ((int) $contrato->codigo_contrato > 0) {
+            return 'CONTRATO GENERADO';
+        }
+
+        return 'RESERVA';
     }
 
     /**
@@ -427,7 +455,7 @@ class ContratosExport implements FromCollection, WithHeadings, WithMapping, With
     public function styles(Worksheet $sheet)
     {
         // Estilo para el encabezado (fila 1)
-        $sheet->getStyle('A1:AG1')->applyFromArray([
+        $sheet->getStyle('A1:AJ1')->applyFromArray([
             'font' => [
                 'bold' => true,
                 'size' => 11,
@@ -444,7 +472,7 @@ class ContratosExport implements FromCollection, WithHeadings, WithMapping, With
         ]);
 
         // Auto-filtro en la primera fila
-        $sheet->setAutoFilter('A1:AG1');
+        $sheet->setAutoFilter('A1:AJ1');
 
         // Congelar la primera fila
         $sheet->freezePane('A2');
@@ -500,6 +528,9 @@ class ContratosExport implements FromCollection, WithHeadings, WithMapping, With
             'AE' => 35, // Observaciones
             'AF' => 20, // Usuario Reserva
             'AG' => 20, // Usuario Contrato
+            'AH' => 18, // Fecha de Reserva
+            'AI' => 20, // Fecha de Generación
+            'AJ' => 22, // Estado
         ];
     }
 
